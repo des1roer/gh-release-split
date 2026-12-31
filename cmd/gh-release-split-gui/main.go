@@ -17,6 +17,8 @@ import (
 // rsrc gives the manifest ID 1 and the icon group ID 2.
 const appIconResourceID = 2
 
+const defaultTag = "1.0.0"
+
 func main() {
 	var mw *walk.MainWindow
 	var sourceEdit, repoEdit, outDirEdit, tagEdit, partSizeEdit, nameEdit *walk.LineEdit
@@ -129,8 +131,8 @@ func main() {
 					LineEdit{AssignTo: &outDirEdit},
 					PushButton{Text: "Обзор...", OnClicked: onBrowseOutDir},
 
-					Label{Text: "Тег релиза (пусто = последний):"},
-					LineEdit{AssignTo: &tagEdit, ColumnSpan: 2},
+					Label{Text: "Тег релиза:"},
+					LineEdit{AssignTo: &tagEdit, Text: defaultTag, ColumnSpan: 2},
 
 					Label{Text: "Размер тома:"},
 					LineEdit{AssignTo: &partSizeEdit, Text: core.DefaultPartSize, ColumnSpan: 2},
