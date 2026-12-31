@@ -1,4 +1,4 @@
-package main
+package core
 
 import (
 	"bytes"
@@ -42,20 +42,20 @@ func TestParseSize(t *testing.T) {
 		"10 MB":   10 << 20,
 	}
 	for in, want := range cases {
-		got, err := parseSize(in)
+		got, err := ParseSize(in)
 		if err != nil || got != want {
-			t.Errorf("parseSize(%q) = %d, %v; want %d", in, got, err, want)
+			t.Errorf("ParseSize(%q) = %d, %v; want %d", in, got, err, want)
 		}
 	}
 	for _, in := range []string{"", "abc", "0", "-5M", "1X"} {
-		if _, err := parseSize(in); err == nil {
-			t.Errorf("parseSize(%q) succeeded, want error", in)
+		if _, err := ParseSize(in); err == nil {
+			t.Errorf("ParseSize(%q) succeeded, want error", in)
 		}
 	}
 }
 
 func TestParseRepo(t *testing.T) {
-	want := repoRef{owner: "des1roer", name: "free-launcher"}
+	want := RepoRef{Owner: "des1roer", Name: "free-launcher"}
 	for _, in := range []string{
 		"des1roer/free-launcher",
 		"https://github.com/des1roer/free-launcher",
@@ -64,14 +64,14 @@ func TestParseRepo(t *testing.T) {
 		"git@github.com:des1roer/free-launcher.git",
 		"https://github.com/des1roer/free-launcher/releases/tag/1.0.0",
 	} {
-		got, err := parseRepo(in)
+		got, err := ParseRepo(in)
 		if err != nil || got != want {
-			t.Errorf("parseRepo(%q) = %+v, %v; want %+v", in, got, err, want)
+			t.Errorf("ParseRepo(%q) = %+v, %v; want %+v", in, got, err, want)
 		}
 	}
 	for _, in := range []string{"", "free-launcher", "https://gitlab.com/a/b"} {
-		if _, err := parseRepo(in); err == nil {
-			t.Errorf("parseRepo(%q) succeeded, want error", in)
+		if _, err := ParseRepo(in); err == nil {
+			t.Errorf("ParseRepo(%q) succeeded, want error", in)
 		}
 	}
 }
@@ -122,7 +122,7 @@ func TestVolumesExtractWith7Zip(t *testing.T) {
 		t.Fatalf("want several volumes, got %+v", p.parts)
 	}
 	parts := t.TempDir()
-	if err := writeParts(p, parts); err != nil {
+	if err := writeParts(p, parts, func(string, ...any) {}, nil); err != nil {
 		t.Fatal(err)
 	}
 
@@ -189,7 +189,7 @@ func planFor(t *testing.T, path string, opts options) *plan {
 	if opts.name == "" {
 		opts.name = filepath.Base(path)
 	}
-	p, err := makePlan(file, info, opts)
+	p, err := makePlan(file, info, opts, func(string, ...any) {})
 	if err != nil {
 		t.Fatal(err)
 	}

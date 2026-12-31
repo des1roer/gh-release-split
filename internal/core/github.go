@@ -1,4 +1,4 @@
-package main
+package core
 
 import (
 	"bytes"
@@ -131,11 +131,11 @@ func (c *githubClient) doJSON(method, endpoint string, in, out any) error {
 	return c.do(method, endpoint, bytes.NewReader(data), int64(len(data)), "application/json", out)
 }
 
-func repoURL(r repoRef, format string, args ...any) string {
-	return fmt.Sprintf("%s/repos/%s/%s", apiBase, url.PathEscape(r.owner), url.PathEscape(r.name)) + fmt.Sprintf(format, args...)
+func repoURL(r RepoRef, format string, args ...any) string {
+	return fmt.Sprintf("%s/repos/%s/%s", apiBase, url.PathEscape(r.Owner), url.PathEscape(r.Name)) + fmt.Sprintf(format, args...)
 }
 
-func (c *githubClient) releaseByTag(r repoRef, tag string) (*release, error) {
+func (c *githubClient) releaseByTag(r RepoRef, tag string) (*release, error) {
 	var rel release
 	err := c.doJSON(http.MethodGet, repoURL(r, "/releases/tags/%s", url.PathEscape(tag)), nil, &rel)
 	if isStatus(err, http.StatusNotFound) {
@@ -147,7 +147,7 @@ func (c *githubClient) releaseByTag(r repoRef, tag string) (*release, error) {
 	return &rel, nil
 }
 
-func (c *githubClient) latestRelease(r repoRef) (*release, error) {
+func (c *githubClient) latestRelease(r RepoRef) (*release, error) {
 	var rel release
 	err := c.doJSON(http.MethodGet, repoURL(r, "/releases/latest"), nil, &rel)
 	if isStatus(err, http.StatusNotFound) {
@@ -159,7 +159,7 @@ func (c *githubClient) latestRelease(r repoRef) (*release, error) {
 	return &rel, nil
 }
 
-func (c *githubClient) createRelease(r repoRef, tag string) (*release, error) {
+func (c *githubClient) createRelease(r RepoRef, tag string) (*release, error) {
 	var rel release
 	err := c.doJSON(http.MethodPost, repoURL(r, "/releases"), map[string]any{"tag_name": tag, "name": tag}, &rel)
 	if err != nil {
@@ -168,7 +168,7 @@ func (c *githubClient) createRelease(r repoRef, tag string) (*release, error) {
 	return &rel, nil
 }
 
-func (c *githubClient) release(r repoRef, id int64) (*release, error) {
+func (c *githubClient) release(r RepoRef, id int64) (*release, error) {
 	var rel release
 	if err := c.doJSON(http.MethodGet, repoURL(r, "/releases/%d", id), nil, &rel); err != nil {
 		return nil, err
@@ -176,7 +176,7 @@ func (c *githubClient) release(r repoRef, id int64) (*release, error) {
 	return &rel, nil
 }
 
-func (c *githubClient) deleteAsset(r repoRef, id int64) error {
+func (c *githubClient) deleteAsset(r RepoRef, id int64) error {
 	return c.doJSON(http.MethodDelete, repoURL(r, "/releases/assets/%d", id), nil, nil)
 }
 
