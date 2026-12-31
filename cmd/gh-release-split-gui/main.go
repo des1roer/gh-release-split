@@ -114,7 +114,8 @@ func main() {
 		AssignTo: &mw,
 		Title:    "gh-release-split",
 		Icon:     appIconResourceID,
-		MinSize:  Size{Width: 640, Height: 560},
+		Size:     Size{Width: 760, Height: 480},
+		MinSize:  Size{Width: 560, Height: 400},
 		Layout:   VBox{},
 		Children: []Widget{
 			Composite{
@@ -157,7 +158,7 @@ func main() {
 				},
 			},
 			Label{AssignTo: &statusLabel, Text: "Готово к запуску"},
-			TextEdit{AssignTo: &logBox, ReadOnly: true, VScroll: true, MinSize: Size{Height: 220}},
+			TextEdit{AssignTo: &logBox, ReadOnly: true, VScroll: true, MinSize: Size{Height: 100}},
 		},
 	}.Create()
 	if err != nil {
